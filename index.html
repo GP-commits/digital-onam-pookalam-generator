@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Onam Pookalam</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4;
+        }
+        canvas {
+            border: 2px solid #34d399;
+            background-color: #ecfdf5;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen text-gray-800 p-4">
+    <div class="bg-white p-6 rounded-3xl shadow-2xl flex flex-col items-center">
+        <h1 class="text-3xl sm:text-4xl font-bold text-center mb-4 text-green-600">
+            Digital Onam Pookalam
+        </h1>
+        <p class="text-sm sm:text-base text-gray-600 text-center mb-6 max-w-sm">
+            Click the button below to generate a unique flower carpet design.
+        </p>
+        <canvas id="pookalamCanvas" class="rounded-full w-full max-w-xs sm:max-w-md aspect-square mb-6"></canvas>
+        <button id="generateBtn" class="bg-gradient-to-r from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg transition-transform transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-300">
+            Generate New Design
+        </button>
+    </div>
+
+    <script>
+        // Constants and Initialization
+        const canvas = document.getElementById('pookalamCanvas');
+        const ctx = canvas.getContext('2d');
+        const generateBtn = document.getElementById('generateBtn');
+
+        // Pookalam Colors (Traditional and vibrant)
+        const pookalamColors = [
+            '#FDD835', // Yellow
+            '#FF9800', // Orange
+            '#E53935', // Red
+            '#8E24AA', // Purple
+            '#03A9F4', // Light Blue
+            '#4CAF50', // Green
+            '#FFEB3B', // Light Yellow
+            '#2196F3', // Blue
+            '#D32F2F', // Dark Red
+            '#7C4DFF', // Indigo
+        ];
+
+        // Function to draw a Pookalam
+        function drawPookalam() {
+            // Get the current dimensions for responsiveness
+            const size = Math.min(window.innerWidth, window.innerHeight) * 0.7;
+            canvas.width = size;
+            canvas.height = size;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const maxRadius = Math.min(centerX, centerY) * 0.9;
+
+            // Clear the canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw the central circle
+            const centralColor = pookalamColors[Math.floor(Math.random() * pookalamColors.length)];
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, maxRadius * 0.1, 0, 2 * Math.PI);
+            ctx.fillStyle = centralColor;
+            ctx.fill();
+
+            // Draw multiple concentric layers with different patterns
+            const numLayers = 5 + Math.floor(Math.random() * 3);
+            for (let i = 0; i < numLayers; i++) {
+                const radius = maxRadius * (0.2 + (i / numLayers) * 0.8);
+                const color = pookalamColors[Math.floor(Math.random() * pookalamColors.length)];
+                
+                // Randomize the number of petals
+                const numPetals = 10 + Math.floor(Math.random() * 15);
+                const angleStep = (2 * Math.PI) / numPetals;
+
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                
+                // Draw a pattern of petals
+                for (let j = 0; j < numPetals; j++) {
+                    const angle = j * angleStep;
+                    const petalRadius = radius * 0.2; // Petal size based on layer radius
+                    
+                    ctx.beginPath();
+                    ctx.rotate(angle);
+                    
+                    // Draw a semi-circle petal
+                    ctx.arc(0, radius, petalRadius, 0, Math.PI, true);
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                    ctx.rotate(-angle); // Reset rotation
+                }
+                ctx.restore();
+            }
+        }
+
+        // Add event listener for the button
+        generateBtn.addEventListener('click', drawPookalam);
+
+        // Initial draw on page load
+        window.addEventListener('load', () => {
+             drawPookalam();
+        });
+        
+        // Redraw on window resize to maintain responsiveness
+        window.addEventListener('resize', drawPookalam);
+    </script>
+</body>
+</html>
